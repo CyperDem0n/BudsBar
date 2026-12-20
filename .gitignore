@@ -1,0 +1,4 @@
+# The built app and build leftovers
+BudsBar.app/
+build/
+.DS_Store
