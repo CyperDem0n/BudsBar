@@ -57,22 +57,34 @@ you'd otherwise open the phone app for.
 
 ## Install
 
-There's no ready-made download yet, so you build the app yourself. It takes about a minute and one command.
+1. Download **BudsBar-1.0.zip** from the [latest release](https://github.com/CyperDem0n/BudsBar/releases/latest).
+2. Unzip it and drag **BudsBar** into your **Applications** folder.
+3. Open it. Look for the earbuds icon in the menu bar.
+
+**The first time you open it, macOS will stop you.** BudsBar is a small independent app and isn't registered
+with Apple, so you'll see a message that it can't be verified. To let it through, once:
+
+1. Click **Done** on that message.
+2. Open **System Settings › Privacy & Security** and scroll down.
+3. Next to "BudsBar was blocked", click **Open Anyway**, then confirm.
+
+After that it opens like any other app. macOS then asks whether BudsBar may use Bluetooth (it has to, to
+reach the earbuds) and send notifications (only for the low-battery alert). To have it start with your Mac,
+turn on **Settings › General › Open at login**.
+
+### Or build it yourself
+
+If you'd rather not run a download, you can build BudsBar from this source in about a minute:
 
 1. Install [Xcode](https://apps.apple.com/app/xcode/id497799835) from the App Store (free) and open it once.
-2. Download this project (the green **Code** button on GitHub, then **Download ZIP**) and unzip it.
+2. Download this project (the green **Code** button, then **Download ZIP**) and unzip it.
 3. Open **Terminal**, go to the project folder, and run:
 
    ```sh
    ./build.sh install
    ```
 
-That builds BudsBar, puts it in your Applications folder and opens it. Look for the earbuds icon in the
-menu bar.
-
-The first time, macOS asks whether BudsBar may use Bluetooth (it has to, to reach the earbuds) and send
-notifications (only for the low-battery alert). To have it start with your Mac, turn on
-**Settings › General › Open at login**.
+A copy you build yourself opens without the warning above.
 
 > Without Xcode, the smaller Command Line Tools (`xcode-select --install`) are enough to build the app.
 > Everything works except the Shortcuts and Siri actions.

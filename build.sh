@@ -2,6 +2,7 @@
 # Builds BudsBar.app next to this script. Needs macOS 15 or later and Apple's command line tools.
 #   ./build.sh            build
 #   ./build.sh install    build, copy to /Applications and open
+#   ./build.sh release    build for Apple Silicon and Intel, sign anonymously, and zip it for download
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -9,7 +10,9 @@ APP="BudsBar.app"
 rm -rf "$APP" build
 mkdir -p build "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
+MODE="${1:-}"
 TARGET="$(uname -m)-apple-macos15.0"
+[ "$MODE" = "release" ] && TARGET="arm64-apple-macos15.0"
 # The compiler also writes down the constant values of the Shortcuts actions, for the step below.
 cat > build/protocols.json <<'JSON'
 ["AppIntent", "EntityQuery", "AppEntity", "TransientEntity", "AppEnum", "AppShortcutProviding",
@@ -19,6 +22,13 @@ swiftc -O -wmo -swift-version 5 -target "$TARGET" -parse-as-library -module-name
   -emit-const-values-path build/BudsBar.swiftconstvalues \
   -Xfrontend -const-gather-protocols-file -Xfrontend build/protocols.json \
   Sources/*.swift -o "$APP/Contents/MacOS/BudsBar"
+if [ "$MODE" = "release" ]; then
+  # Add the Intel half, so one download runs on every Mac.
+  swiftc -O -wmo -swift-version 5 -target x86_64-apple-macos15.0 -parse-as-library -module-name BudsBar \
+    Sources/*.swift -o build/BudsBar-intel
+  lipo -create "$APP/Contents/MacOS/BudsBar" build/BudsBar-intel -output build/BudsBar-universal
+  mv build/BudsBar-universal "$APP/Contents/MacOS/BudsBar"
+fi
 cp Info.plist "$APP/Contents/Info.plist"
 
 # Describe the app's actions to the Shortcuts app and Siri. This tool comes with Xcode;
@@ -50,12 +60,22 @@ done
 iconutil -c icns build/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf build
 
+if [ "$MODE" = "release" ]; then
+  # A download is signed anonymously, so it carries nobody's name.
+  codesign --force --sign - "$APP"
+  VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Info.plist)
+  rm -f "BudsBar-$VERSION.zip"
+  ditto -c -k --keepParent "$APP" "BudsBar-$VERSION.zip"
+  echo "Built $(pwd)/BudsBar-$VERSION.zip"
+  exit 0
+fi
+
 # Sign with your own certificate when there is one, so macOS keeps the Bluetooth permission across rebuilds.
 IDENTITY=$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')
 codesign --force --sign "${IDENTITY:--}" "$APP"
 echo "Built $(pwd)/$APP"
 
-if [ "${1:-}" = "install" ]; then
+if [ "$MODE" = "install" ]; then
   pkill -x BudsBar 2>/dev/null || true
   rm -rf "/Applications/$APP"
   cp -R "$APP" /Applications/
