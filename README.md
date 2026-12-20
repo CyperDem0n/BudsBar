@@ -3,7 +3,7 @@
 **Control your HUAWEI FreeBuds Pro 5 from the Mac menu bar.**
 
 <p align="center">
-  <img src="docs/images/menu.png" width="336" alt="The BudsBar popover: battery rings for both earbuds and the case, noise control buttons, and tiles for equalizer, spatial audio, low latency and adaptive volume">
+  <img src="docs/images/bar-opened.png" width="360" alt="BudsBar open from the Mac menu bar: battery rings for both earbuds and the case, noise control buttons, and tiles for equalizer, spatial audio, low latency and adaptive volume">
 </p>
 
 Huawei makes a phone app for its earbuds but nothing for the Mac. On a Mac they work as plain Bluetooth
